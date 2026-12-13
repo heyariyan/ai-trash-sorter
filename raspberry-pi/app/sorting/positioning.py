@@ -42,7 +42,7 @@ class BinPositionPlanner:
         self,
         *,
         bin_order: tuple[str, ...] = DEFAULT_BIN_ORDER,
-        steps_per_revolution: int = 200,
+        steps_per_revolution: int = 6400,
         forward_direction: int = 1,
     ) -> None:
         normalized = tuple(str(category).upper() for category in bin_order)

@@ -9,7 +9,9 @@ Before testing, verify:
 - Any HC-SR04-style Echo line is level-shifted to 3.3 V.
 - IR home GPIO23 is active high at physical stop 0.
 - GPIO18 servo endpoints are the actual calibrated values, not assumed angles.
+- DRV8825 M0/M1/M2 are connected to GPIO17/22/26 (or configured alternatives); all three are driven HIGH for 1/32 microstepping.
 - U1, U3, stepper direction, steps/revolution, and home maximum are configured in /etc/ai-trash-sorter/config.json.
+- The 1/32 calibration uses 6,400 pulses/revolution for a 200-step motor and 1,600 pulses per quarter-turn. Verify this against the actual motor and any gearing.
 
 ## Sequence
 
@@ -23,3 +25,4 @@ Before testing, verify:
 8. Submit correct and incorrect feedback through Flutter. Correct/expired images must disappear; incorrect images must appear in the corrected feedback category folder.
 
 Never increase home_max_steps, servo endpoints, or movement speed based only on software output. Inspect the physical machine first.
+Microstepping improves motion smoothness and command resolution, not guaranteed absolute accuracy. Confirm each physical stop after changing the driver mode or calibration.

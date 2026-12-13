@@ -1,0 +1,22 @@
+services:
+  sorter:
+    build:
+      context: .
+      dockerfile: raspberry-pi/Dockerfile
+    container_name: ai-trash-sorter
+    privileged: true
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./raspberry-pi/config.json:/run/config.json:ro
+      - ./secrets:/etc/ai-trash-sorter:ro
+      - ./model:/opt/ai-trash-sorter/model:ro
+      - sorter-data:/var/lib/ai-trash-sorter
+      - /run/udev:/run/udev:ro
+    command:
+      - --config
+      - /run/config.json
+      - --confirm-actuators
+
+volumes:
+  sorter-data:

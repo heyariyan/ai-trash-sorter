@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+images
+novi_flutter_app
+tests
+training
+**/__pycache__
+**/.venv
+**/*.pyc
+model

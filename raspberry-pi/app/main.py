@@ -45,7 +45,18 @@ def build_machine(config: SorterConfig, *, simulation: bool, simulation_category
         model = TFLiteModel(config.model_path, config.model_metadata_path)
         u1 = LgpioUltrasonicSensor(config.u1_trigger_gpio, config.u1_echo_gpio); u1.start()
         u3 = LgpioUltrasonicSensor(config.u3_trigger_gpio, config.u3_echo_gpio); u3.start()
-        stepper = LgpioStepper(config.step_gpio, config.direction_gpio, config.enable_gpio, config.reset_gpio, config.sleep_gpio, pulse_delay_seconds=config.step_pulse_seconds); stepper.start()
+        stepper = LgpioStepper(
+            config.step_gpio,
+            config.direction_gpio,
+            config.enable_gpio,
+            config.reset_gpio,
+            config.sleep_gpio,
+            microstep_m0_gpio=config.microstep_m0_gpio,
+            microstep_m1_gpio=config.microstep_m1_gpio,
+            microstep_m2_gpio=config.microstep_m2_gpio,
+            pulse_delay_seconds=config.step_pulse_seconds,
+        )
+        stepper.start()
         home = IRHomeSensor(config.home_gpio, home_level=1); home.start()
         servo = LgpioServo(signal_gpio=config.servo_gpio, reverse=config.servo_reverse); servo.start()
         feedback = TouchSwitchFeedbackPanel(

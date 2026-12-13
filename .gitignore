@@ -17,6 +17,9 @@ venv.bak/
 # Project runtime data and images
 /var/
 /runtime/
+/model/
+/secrets/
+raspberry-pi/config.json
 test_data/
 *.log
 pending-images.json

@@ -127,9 +127,13 @@ cat > "$CONFIG_DIR/config.json" <<EOF
   "firebase_storage_bucket": "$STORAGE_BUCKET",
   $( [ -n "$CREDS_PATH" ] && echo "\"firebase_credentials_path\": \"$CREDS_PATH\"," || echo "\"firebase_credentials_path\": null," )
   "display": "ssd1306",
-  "steps_per_revolution": 200,
-  "step_pulse_seconds": 0.005,
-  "home_timeout_seconds": 20,
+  "microstep_m0_gpio": 17,
+  "microstep_m1_gpio": 22,
+  "microstep_m2_gpio": 26,
+  "steps_per_revolution": 6400,
+  "step_pulse_seconds": 0.001,
+  "home_max_steps": 6400,
+  "home_timeout_seconds": 45,
   "trigger_distance_cm": 7.0,
   "temporary_image_ttl_seconds": 86400
 }

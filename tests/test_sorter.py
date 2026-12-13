@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 # Add raspberry-pi/app to import path
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -16,6 +17,7 @@ from sensors.ultrasonic import MockUltrasonicSensor
 from object_detection.detector import ObjectPresenceDetector
 from camera.camera import MockCamera
 from motors.servo import MockServo, ServoGate, GateConfig
+from motors.stepper import LgpioStepper
 from sorter.machine import AutonomousSorter, SorterState
 from ai.inference import Prediction
 from image_retention import ImageRetentionManager
@@ -118,6 +120,43 @@ class TestSorterSuite(unittest.TestCase):
         plan3 = planner.plan("METAL", 0)
         self.assertEqual(plan3.steps, 300)
         self.assertEqual(plan3.direction, 1)
+
+    def test_default_microstep_resolution_plans_quarter_revolution(self):
+        config = SorterConfig()
+        planner = BinPositionPlanner()
+
+        self.assertEqual(config.steps_per_revolution, 6400)
+        self.assertEqual(planner.steps_per_stop, 1600)
+        self.assertEqual(planner.plan("PLASTIC", 0).steps, 1600)
+
+    def test_stepper_selects_drv8825_one_thirty_second_microstepping(self):
+        class FakeLgpio:
+            def __init__(self):
+                self.claimed_outputs = []
+
+            def gpiochip_open(self, _chip):
+                return 1
+
+            def gpio_claim_output(self, _handle, pin, level):
+                self.claimed_outputs.append((pin, level))
+
+            def gpio_write(self, _handle, _pin, _level):
+                pass
+
+            def gpio_free(self, _handle, _pin):
+                pass
+
+            def gpiochip_close(self, _handle):
+                pass
+
+        fake_lgpio = FakeLgpio()
+        stepper = LgpioStepper()
+        with patch.dict(sys.modules, {"lgpio": fake_lgpio}):
+            stepper.start()
+            stepper.close()
+
+        self.assertTrue(all((pin, 1) in fake_lgpio.claimed_outputs for pin in (17, 22, 26)))
+        self.assertEqual(stepper.microstep_pins, (17, 22, 26))
 
     def test_position_controller_homing_and_movement(self):
         stepper = DummyStepper()

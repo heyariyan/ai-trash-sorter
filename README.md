@@ -18,7 +18,7 @@ Powered by a **Raspberry Pi 3B+**, on-device **MobileNetV2 neural vision**, a 4-
 * **🛡️ 75% Confidence Safety Routing Rule**:
   * $\ge 75\%$ Confidence $\rightarrow$ Carousel rotates to the specific bin (`BIODEGRADABLE`, `PLASTIC`, `METAL`) and drops.
   * $< 75\%$ Confidence $\rightarrow$ Safely routed into the **`OTHER`** bin to prevent contamination of clean recyclable streams.
-* **🔄 Shortest-Path Modular Stepper Carousel**: NEMA 17 stepper + DRV8825 with smooth **trapezoidal acceleration/deceleration ramping** ($50\text{ steps}/90^\circ$). Automatically plans the shortest clockwise or counter-clockwise path.
+* **🔄 Shortest-Path Modular Stepper Carousel**: NEMA 17 stepper + DRV8825 with smooth **1/32 microstepping** and trapezoidal acceleration/deceleration. Uses 1,600 step pulses per quarter-turn for a 200-step motor and plans the shortest clockwise or counter-clockwise path.
 * **🔇 Jitter-Free MG995 Gate Servo**: Calibrated $90^\circ$ sweep with **automatic PWM Detach** on settle to eliminate idle buzzing, jitter, and motor heating.
 * **👁️ Ultra-Fast Intake Detection**: Ultrasonic sensor trigger ($0 - 7\text{ cm}$) with digital debounce filtering.
 * **🔘 Interactive 4-Button Physical Feedback**:
@@ -64,6 +64,9 @@ Powered by a **Raspberry Pi 3B+**, on-device **MobileNetV2 neural vision**, a 4-
 | **DRV8825 Stepper** | Reset (Active-Low) | **GPIO 7** | **Pin 26** |
 | **DRV8825 Stepper** | Enable (Active-Low) | **GPIO 8** | **Pin 24** |
 | **DRV8825 Stepper** | Sleep (Active-Low) | **GPIO 9** | **Pin 21** |
+| **DRV8825 Stepper** | M0 (1/32 microstep) | **GPIO 17** | **Pin 11** |
+| **DRV8825 Stepper** | M1 (1/32 microstep) | **GPIO 22** | **Pin 15** |
+| **DRV8825 Stepper** | M2 (1/32 microstep) | **GPIO 26** | **Pin 37** |
 | **Button NEXT** | Navigation Input | **GPIO 12** | **Pin 32** |
 | **Ultrasonic U3 (Bin)** | Echo *(with 1k/2k divider)* | **GPIO 13** | **Pin 33** |
 | **Button PREV** | Navigation Input | **GPIO 16** | **Pin 36** |
@@ -96,6 +99,13 @@ The automated installer will:
 2. Set up the Python virtual environment with dependencies (`luma.oled`, `Pillow`, `numpy`, `firebase-admin`, `ai-edge-litert`).
 3. Generate `/etc/ai-trash-sorter/config.json`.
 4. Install and enable the systemd service (`ai-trash-sorter.service`) to start on boot automatically.
+
+### Docker on Raspberry Pi
+
+For 64-bit Raspberry Pi OS, see the [Docker deployment instructions](DEPLOYMENT.md#docker-on-raspberry-pi).
+Version 1.1.0 requires connecting DRV8825 M0/M1/M2 to GPIO17/22/26 (or
+configured alternatives); see [hardware testing](HARDWARE_TESTING.md) before
+running actuators.
 
 ### 2. Service Commands
 ```bash

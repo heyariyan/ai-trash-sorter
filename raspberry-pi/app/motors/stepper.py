@@ -24,10 +24,22 @@ class LgpioStepper:
         enable_gpio: int = 8,
         reset_gpio: int = 7,
         sleep_gpio: int = 9,
+        microstep_m0_gpio: int = 17,
+        microstep_m1_gpio: int = 22,
+        microstep_m2_gpio: int = 26,
         chip: int = 0,
-        pulse_delay_seconds: float = 0.005,
+        pulse_delay_seconds: float = 0.001,
     ) -> None:
-        pins = (step_gpio, direction_gpio, enable_gpio, reset_gpio, sleep_gpio)
+        pins = (
+            step_gpio,
+            direction_gpio,
+            enable_gpio,
+            reset_gpio,
+            sleep_gpio,
+            microstep_m0_gpio,
+            microstep_m1_gpio,
+            microstep_m2_gpio,
+        )
         if any(pin < 0 for pin in pins) or len(set(pins)) != len(pins):
             raise ValueError("stepper GPIOs must be distinct non-negative BCM numbers")
         if pulse_delay_seconds <= 0:
@@ -37,6 +49,7 @@ class LgpioStepper:
         self.enable_gpio = enable_gpio
         self.reset_gpio = reset_gpio
         self.sleep_gpio = sleep_gpio
+        self.microstep_pins = (microstep_m0_gpio, microstep_m1_gpio, microstep_m2_gpio)
         self.chip = chip
         self.pulse_delay_seconds = pulse_delay_seconds
         self._gpio = None
@@ -57,6 +70,7 @@ class LgpioStepper:
                 (self.enable_gpio, 1),
                 (self.reset_gpio, 0),
                 (self.sleep_gpio, 0),
+                *((pin, 1) for pin in self.microstep_pins),
             ):
                 lgpio.gpio_claim_output(handle, pin, level)
         except Exception as exc:
@@ -206,6 +220,7 @@ class LgpioStepper:
                 self.enable_gpio,
                 self.reset_gpio,
                 self.sleep_gpio,
+                *self.microstep_pins,
             ):
                 try:
                     gpio.gpio_free(handle, pin)
