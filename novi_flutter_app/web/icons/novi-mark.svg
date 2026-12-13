@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">Novi Smart Sorter</title>
+  <desc id="description">A green smart waste bin with a cyan leaf on a dark background.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#123b36"/>
+    </linearGradient>
+    <linearGradient id="bin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#background)"/>
+  <circle cx="256" cy="270" r="205" fill="#1e293b" opacity=".8"/>
+  <path d="M253 171c34-52 102-52 128-45-2 53-51 93-118 76" fill="#06b6d4"/>
+  <path d="M258 171c22-15 44-27 70-35" fill="none" stroke="#cffafe" stroke-width="9" stroke-linecap="round"/>
+  <path d="M168 222h176l-15 169c-2 21-19 37-40 37h-66c-21 0-38-16-40-37z" fill="url(#bin)"/>
+  <path d="M147 199h218v27H147z" fill="#6ee7b7"/>
+  <path d="M210 163h92c15 0 27 12 27 27v9h-29v-7c0-5-4-9-9-9h-70c-5 0-9 4-9 9v7h-29v-9c0-15 12-27 27-27z" fill="#10b981"/>
+  <path d="M218 257v132m38-132v132m38-132v132" fill="none" stroke="#064e3b" stroke-width="15" stroke-linecap="round" opacity=".7"/>
+</svg>

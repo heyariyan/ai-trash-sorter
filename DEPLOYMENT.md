@@ -2,10 +2,11 @@
 
 ## Raspberry Pi Quick Automated Setup
 
-Run the automated installer on the Raspberry Pi:
+Clone the repository and run the automated installer on the Raspberry Pi:
 
 ~~~bash
-cd /path/to/Novi/raspberry-pi
+git clone https://github.com/heyariyan/ai-trash-sorter.git
+cd ai-trash-sorter/raspberry-pi
 sudo chmod +x setup.sh
 sudo ./setup.sh
 ~~~

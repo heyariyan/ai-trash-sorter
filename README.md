@@ -1,37 +1,51 @@
-# 🗑️ Novi AI Smart Dustbin — Autonomous Edge Waste Sorter
+# Novi | AI-Powered Smart Waste Sorter
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Platform: Raspberry Pi](https://img.shields.io/badge/Platform-Raspberry%20Pi%203B%2B%20%2F%204-red.svg)](https://www.raspberrypi.com/)
-[![AI Engine: TFLite](https://img.shields.io/badge/AI-MobileNetV2%20TFLite-orange.svg)](https://www.tensorflow.org/lite)
-[![Companion: Flutter](https://img.shields.io/badge/Companion%20App-Flutter%203.x-blue.svg)](https://flutter.dev)
-[![Cloud: Firebase](https://img.shields.io/badge/Cloud-Firebase%20RTDB-amber.svg)](https://firebase.google.com)
+[![Latest release](https://img.shields.io/github/v/release/heyariyan/ai-trash-sorter?display_name=tag)](https://github.com/heyariyan/ai-trash-sorter/releases/latest)
+[![GitHub stars](https://img.shields.io/github/stars/heyariyan/ai-trash-sorter)](https://github.com/heyariyan/ai-trash-sorter/stargazers)
+[![License: MIT](https://img.shields.io/github/license/heyariyan/ai-trash-sorter)](LICENSE)
+[![Platform: Raspberry Pi](https://img.shields.io/badge/platform-Raspberry%20Pi%203%2B%20%7C%204-c51a4a)](https://www.raspberrypi.com/)
+[![Docker](https://img.shields.io/badge/deploy-Docker%20ARM64-2496ed)](DEPLOYMENT.md#docker-on-raspberry-pi)
+[![Flutter](https://img.shields.io/badge/dashboard-Flutter-02569b)](https://flutter.dev/)
 
-**Novi** is an intelligent, autonomous edge robotic appliance that automatically detects, classifies, and sorts discarded waste into **4 distinct compartments** (`BIODEGRADABLE`, `PLASTIC`, `METAL`, `OTHER`). 
+<p align="center">
+  <img src="images/novi-architecture.svg" alt="Novi Raspberry Pi smart waste sorter: detect waste, classify it locally with TensorFlow Lite, position a 1/32 microstepped carousel, and sort it into four bins" width="100%">
+</p>
 
-Powered by a **Raspberry Pi 3B+**, on-device **MobileNetV2 neural vision**, a 4-quadrant **stepper motor carousel**, an **MG995 servo drop gate**, an **SSD1306 OLED display**, and physical verification buttons — Novi operates safely in real-time with zero internet required for core sorting, while streaming live telemetry and analytics to a cross-platform **Flutter Web & Mobile dashboard**.
+**Novi** is an open-source **AI-powered smart waste sorter** built with Raspberry Pi, embedded GPIO robotics, and on-device computer vision. Its TensorFlow Lite image classifier sorts items into `BIODEGRADABLE`, `PLASTIC`, `METAL`, or `OTHER`; a Flutter dashboard and optional Firebase telemetry provide operator visibility. Core sensing, classification, and actuation run locally on the Raspberry Pi.
+
+## Project documentation
+
+| Guide | What it covers |
+|---|---|
+| [Architecture](ARCHITECTURE.md) | Runtime flow, safety boundaries, and Firebase data layout |
+| [Deployment](DEPLOYMENT.md) | Raspberry Pi installation, Docker Compose, and upgrades |
+| [Hardware testing](HARDWARE_TESTING.md) | Wiring checks, actuator safety, and test sequence |
+| [Release notes](CHANGELOG.md) | Version history and migration notes |
+| [Security policy](SECURITY.md) | Secret handling and reporting |
+| [Contributing](CONTRIBUTORS.md) | Project contributors and contribution steps |
 
 ---
 
-## 🌟 Key Features
+## Features
 
-* **🧠 On-Device AI Neural Vision**: Quantized MobileNetV2 image classifier running on the Pi CPU in **$\sim 80 - 150\text{ms}$** with zero cloud latency.
-* **🛡️ 75% Confidence Safety Routing Rule**:
+* **On-device AI and computer vision**: Quantized MobileNetV2/TensorFlow Lite image classification runs on the Pi; sorting does not depend on a cloud inference service.
+* **Confidence-based routing**:
   * $\ge 75\%$ Confidence $\rightarrow$ Carousel rotates to the specific bin (`BIODEGRADABLE`, `PLASTIC`, `METAL`) and drops.
   * $< 75\%$ Confidence $\rightarrow$ Safely routed into the **`OTHER`** bin to prevent contamination of clean recyclable streams.
-* **🔄 Shortest-Path Modular Stepper Carousel**: NEMA 17 stepper + DRV8825 with smooth **1/32 microstepping** and trapezoidal acceleration/deceleration. Uses 1,600 step pulses per quarter-turn for a 200-step motor and plans the shortest clockwise or counter-clockwise path.
-* **🔇 Jitter-Free MG995 Gate Servo**: Calibrated $90^\circ$ sweep with **automatic PWM Detach** on settle to eliminate idle buzzing, jitter, and motor heating.
-* **👁️ Ultra-Fast Intake Detection**: Ultrasonic sensor trigger ($0 - 7\text{ cm}$) with digital debounce filtering.
-* **🔘 Interactive 4-Button Physical Feedback**:
+* **Shortest-path stepper carousel**: NEMA 17 and DRV8825 with 1/32 microstepping, bounded homing, and acceleration/deceleration. A 200-step motor uses 1,600 pulses per quarter-turn.
+* **Servo-operated drop gate**: MG995 gate with calibrated travel and PWM detach after movement.
+* **Sensor-guided operation**: Debounced ultrasonic intake detection and post-drop bin measurement.
+* **Physical feedback controls**:
   * OLED prompts: `"<CATEGORY> correct? YES [20] / NO [21]"` for $8\text{ seconds}$.
   * Press **YES** to confirm.
   * Press **NO** to navigate categories with **PREV (Pin 16)** / **NEXT (Pin 12)** and save corrections.
   * Misclassified photos are **automatically saved locally** to `/var/lib/ai-trash-sorter/images/feedback/<CATEGORY>/` for continuous model retraining!
-* **📱 Flutter Cross-Platform Companion App**:
+* **Flutter companion app**:
   * Live 4-quadrant animated carousel visualizer.
   * Bin clearance gauges and ultrasonic depth telemetry.
   * Real-time sorting history capped to latest 10 events.
   * Remote homing calibration control.
-* **📸 Built-in Web Dataset Collector**: Integrated web app (`dataset_collector.py`) streaming live 25 FPS video with 1-tap capture hotkeys for collecting custom training datasets in minutes.
+* **Dataset collection and training**: Raspberry Pi camera collector and a MobileNetV2 training pipeline for project-specific waste images.
 
 ---
 
@@ -41,8 +55,8 @@ Powered by a **Raspberry Pi 3B+**, on-device **MobileNetV2 neural vision**, a 4-
 |---|---|---|
 | **Main Controller** | **Raspberry Pi 3B+ / 4** | Edge compute, GPIO control, camera capture, neural inference |
 | **Camera Module** | **Raspberry Pi Camera (OV5647)** | Top-down still capture ($640 \times 480$, $15\text{ms}$ memory grab) |
-| **Carousel Stepper** | **NEMA 17 (17HS3401)** | 4-bin rotating carousel ($1.8^\circ/\text{step}$, $200\text{ steps/rev}$) |
-| **Stepper Driver** | **DRV8825** | Microstepping driver with enable/sleep/reset logic |
+| **Carousel Stepper** | **NEMA 17 (17HS3401)** | Four-bin carousel; 200 full steps/revolution |
+| **Stepper Driver** | **DRV8825** | 1/32 microstepping; 6,400 configured pulses/revolution |
 | **Drop Gate Servo** | **MG995 Metal Gear Servo** | $90^\circ$ drop hatch mechanism on GPIO 18 |
 | **Intake Sensor (U1)** | **HC-SR04 Ultrasonic** | Trigger sensor ($0 - 7\text{ cm}$ detection window) |
 | **Bin Depth Sensor (U3)** | **HC-SR04 Ultrasonic** | Post-drop bin fill measurement |
@@ -53,7 +67,7 @@ Powered by a **Raspberry Pi 3B+**, on-device **MobileNetV2 neural vision**, a 4-
 
 ---
 
-## 🔌 Complete GPIO Pinout Table
+## GPIO pinout
 
 | Hardware Component | Function | BCM GPIO | Physical Header Pin |
 |---|---|---|---|
@@ -82,14 +96,14 @@ Powered by a **Raspberry Pi 3B+**, on-device **MobileNetV2 neural vision**, a 4-
 
 ---
 
-## 🚀 Quick Start & Installation
+## Raspberry Pi installation
 
 ### 1. Automated Raspberry Pi Setup
 Clone this repository to your Raspberry Pi and run the automated installer:
 
 ```bash
-git clone https://github.com/your-username/Novi.git
-cd Novi/raspberry-pi
+git clone https://github.com/heyariyan/ai-trash-sorter.git
+cd ai-trash-sorter/raspberry-pi
 sudo chmod +x setup.sh
 sudo ./setup.sh
 ```
@@ -107,7 +121,7 @@ Version 1.1.0 requires connecting DRV8825 M0/M1/M2 to GPIO17/22/26 (or
 configured alternatives); see [hardware testing](HARDWARE_TESTING.md) before
 running actuators.
 
-### 2. Service Commands
+### Service commands
 ```bash
 # Start the smart bin
 sudo systemctl start ai-trash-sorter
@@ -122,7 +136,7 @@ sudo systemctl stop ai-trash-sorter
 
 ---
 
-## 📱 Flutter Mobile & Web Dashboard
+## Flutter dashboard
 
 The companion app is located in `novi_flutter_app/`.
 
@@ -142,7 +156,7 @@ firebase deploy --only hosting
 
 ---
 
-## 📸 Dataset Collector & AI Model Retraining
+## Dataset collection and model training
 
 To collect photos from your smart bin camera and train a customized model:
 
@@ -165,11 +179,15 @@ This trains a quantized MobileNetV2 model using heavy data augmentation and expo
 
 ---
 
-## 📂 Project Structure
+## Repository structure
 
 ```text
-Novi/
-├── docs/                        # Architecture, wiring, and deployment guides
+ai-trash-sorter/
+├── ARCHITECTURE.md              # Runtime architecture and state flow
+├── DEPLOYMENT.md                # Pi, Docker, and service deployment
+├── HARDWARE_TESTING.md          # Wiring checks and safe actuator tests
+├── docker-compose.yml           # ARM64 Raspberry Pi deployment
+├── images/                      # README architecture illustration
 ├── novi_flutter_app/            # Flutter Web & Mobile Dashboard
 │   ├── lib/
 │   │   ├── models/              # Data models (SortingEvent, DeviceStatus)

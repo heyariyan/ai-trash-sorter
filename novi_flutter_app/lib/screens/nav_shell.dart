@@ -32,7 +32,7 @@ class _NoviSorterAppState extends State<NoviSorterApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Novi AI Dustbin',
+      title: 'Novi Smart Waste Sorter',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

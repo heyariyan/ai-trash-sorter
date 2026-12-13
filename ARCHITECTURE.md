@@ -25,7 +25,7 @@ READY → DETECTED → CAPTURING → CLASSIFYING → MOVING → DROPPING
 
 An invalid U1 read does not transition state or actuate anything. A classification failure keeps the gate closed and records a diagnostic event. A movement failure closes the gate, sets carousel position to unknown, and enters ERROR; sorting is blocked until a safe homing request succeeds.
 
-At startup the gate closes before bounded IR homing establishes logical stop 0. Four stops use 600 configured pulse steps/revolution by default: 150 steps/stop and 3 ms high + 3 ms low, or roughly 0.9 seconds per 90 degrees and 1.8 seconds for the maximum 180-degree move. The tie direction is forward_direction, making two-stop movement deterministic.
+At startup the gate closes before bounded IR homing establishes logical stop 0. The DRV8825 is configured for 1/32 microstepping by driving M0/M1/M2 HIGH. With a 200-full-step motor, the default is 6,400 step pulses/revolution and 1,600 pulses/stop; these values must be recalibrated for the actual motor and gearing. The tie direction is forward_direction, making two-stop movement deterministic. Microstepping improves smoothness and command resolution but does not guarantee absolute positioning accuracy.
 
 ## Firebase layout
 

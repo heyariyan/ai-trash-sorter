@@ -1,11 +1,11 @@
 {
-    "name": "novi_flutter_app",
-    "short_name": "novi_flutter_app",
+    "name": "Novi Smart Waste Sorter",
+    "short_name": "Novi Sorter",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F172A",
+    "theme_color": "#10B981",
+    "description": "Raspberry Pi smart waste sorter dashboard for device status, sorting history, bin levels, and hardware diagnostics.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

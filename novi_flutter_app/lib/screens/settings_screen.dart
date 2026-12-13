@@ -198,7 +198,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Novi AI Smart Dustbin', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        Text('Novi Smart Sorter', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         Text('App Version 2.0.0 (Web & Mobile)', style: TextStyle(fontSize: 12, color: Colors.grey)),
                       ],
                     ),
